@@ -10,8 +10,8 @@ PLAN_FILE := $(LAB).tfplan
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-12s %s\n", $$1, $$2}'
 
-init: ## Initialise the lab against its remote state (reads env.s3.tfbackend)
-	$(TF) init -backend-config=env.s3.tfbackend
+init: ## Initialise against remote state, using only locked provider versions
+	$(TF) init -lockfile=readonly -backend-config=env.s3.tfbackend
 
 fmt: ## Rewrite all HCL to canonical style
 	terraform fmt -recursive

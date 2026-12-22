@@ -23,6 +23,7 @@ AWS landing zone, networking and distributed systems patterns, written in Terraf
 - **Guardrails sit above the account.** Service control policies hold even against an account administrator.
 - **Tests attempt the forbidden action.** A guardrail counts as working only when a real request is refused.
 - **Plans are reviewed, then applied unchanged.** `make plan` writes the file that `make apply` runs.
+- **Tool versions are pinned.** Terraform and its providers use exact versions, and `.terraform.lock.hcl` records provider checksums.
 
 ## Layout
 
@@ -36,7 +37,7 @@ my-aws-lab/
 
 ## Usage
 
-Requires Terraform 1.11 or later, AWS CLI v2, and Python 3.10 or later with `boto3` and `pytest`.
+Requires Terraform 1.17.2, AWS CLI v2, and Python 3.10 or later with `boto3` and `pytest`.
 
 ```bash
 make help
