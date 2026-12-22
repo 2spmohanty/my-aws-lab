@@ -14,59 +14,82 @@ This lab builds the smallest organization that shows every one of those controls
 
 ## Architecture
 
-```text
-+--------------------------- AWS Organization (root) ---------------------------+
-|  SCP: baseline-guardrails (every member account, never the management account)|
-|                                                                               |
-|  +-- Management account ------------------------+                             |
-|  | Organizations, SCPs, organization trail      |                             |
-|  +-----+-------------------------------+--------+                             |
-|        | (1) AssumeRole                | (7) CloudTrail events from           |
-|        |     OrganizationAccount-      |     every account and region         |
-|        |     AccessRole (bootstrap)    v                                      |
-|  +-----|---- OU: Security -------------------------------------------------+  |
-|  |     |     security account                                               |  |
-|  |     |       role /platform/security-tooling --------------------+       |  |
-|  |     |       S3 org-trail bucket (versioned, 365 days)           |       |  |
-|  +-----|-----------------------------------------------------------|-------+  |
-|        |                                                           |          |
-|  +-----v---- OU: Infrastructure -------------------------------+   |          |
-|  |           shared-services account                           |   |          |
-|  |  (2) role /platform/pipeline                                |   |          |
-|  |       |  (3) read, lock, write                              |   |          |
-|  |       +------> S3 state bucket ---- KMS key                 |   |          |
-|  |       |        labs/<lab>/terraform.tfstate + .tflock       |   |          |
-|  +-------|-----------------------------------------------------+   |          |
-|          |                                                         |          |
-|          | (4) AssumeRole                         (5) AssumeRole   |          |
-|          v                                                         v          |
-|  +-- OU: Workloads / Prod --- SCP: region-restriction ---------------------+  |
-|  |   payments-prod account                                                 |  |
-|  |     role /platform/deploy (admin, capped    role /platform/audit        |  |
-|  |       |  by workload-boundary)                (SecurityAudit)           |  |
-|  |       v (6) CreateRole only if the new role carries workload-boundary   |  |
-|  |     workload roles                                                      |  |
-|  +-------------------------------------------------------------------------+  |
-|                                                                               |
-|  +-- OU: Workloads / NonProd (empty) --+  +-- OU: Suspended ---------------+  |
-|  +-------------------------------------+  |  SCP: quarantine (deny all)    |  |
-|                                           +--------------------------------+  |
-+-------------------------------------------------------------------------------+
+### Accounts and guardrails
+
+Blue boxes are organizational units, green boxes are member accounts. An SCP applies to everything below the unit that carries it.
+
+```mermaid
+flowchart TB
+    root["<b>Organization root</b><br/>SCP: baseline-guardrails"]
+    mgmt["<b>management account</b><br/>Organizations, SCPs, organization trail<br/>SCPs never apply here"]
+    root --- mgmt
+    root --- sec["<b>OU: Security</b>"]
+    root --- infra["<b>OU: Infrastructure</b>"]
+    root --- work["<b>OU: Workloads</b><br/>SCP: region-restriction"]
+    root --- susp["<b>OU: Suspended</b><br/>SCP: quarantine"]
+    sec --- secacct["<b>security account</b><br/>trail bucket, security tooling"]
+    infra --- shared["<b>shared-services account</b><br/>state bucket, KMS key, pipeline"]
+    work --- prod["<b>OU: Prod</b>"]
+    work --- nonprod["<b>OU: NonProd</b><br/>empty"]
+    prod --- pay["<b>payments-prod account</b><br/>audit role, deploy role, boundary"]
+
+    classDef ou fill:#e8eefc,stroke:#3b5bdb,color:#1b2a5c
+    classDef acct fill:#e6f6ec,stroke:#2b8a3e,color:#123d1e
+    classDef exempt fill:#fff3d6,stroke:#b7791f,color:#4a3208
+    class root,sec,infra,work,susp,prod,nonprod ou
+    class secacct,shared,pay acct
+    class mgmt exempt
 ```
 
-### Request paths
+### Request flow
+
+```mermaid
+flowchart TB
+    subgraph shared["shared-services account"]
+        pipeline["role: pipeline"]
+        state[("state bucket<br/>state + lock file")]
+        key["KMS key"]
+    end
+    subgraph security["security account"]
+        tooling["role: security-tooling"]
+        logs[("organization trail bucket")]
+    end
+    subgraph payments["payments-prod account"]
+        deploy["role: deploy<br/>capped by workload-boundary"]
+        audit["role: audit<br/>read-only"]
+        workload["workload roles<br/>must carry workload-boundary"]
+    end
+    trail["organization trail<br/>management account"]
+
+    pipeline -->|"1 take lock, read state"| state
+    state -.-|"encrypted with"| key
+    pipeline -->|"2 AssumeRole"| deploy
+    deploy -->|"3 CreateRole"| workload
+    tooling -->|"4 AssumeRole"| audit
+    payments ==>|"5 every API call"| trail
+    trail ==>|"6 deliver logs"| logs
+
+    classDef role fill:#e8eefc,stroke:#3b5bdb,color:#1b2a5c
+    classDef store fill:#e6f6ec,stroke:#2b8a3e,color:#123d1e
+    classDef log fill:#fff3d6,stroke:#b7791f,color:#4a3208
+    class pipeline,deploy,audit,tooling,workload role
+    class state,key,logs store
+    class trail log
+```
 
 | Path | Request | Return |
 | --- | --- | --- |
-| Deploy | 2 -> 3 (take lock, read state) -> 4 -> 6 | API responses, then 3 (write state, release lock) |
-| Audit | security-tooling -> 5 -> read-only API calls | Findings return to the security account |
-| Logging | API call in any account -> 7 | None. Delivery is one way and members cannot change it |
+| Deploy | 1, then 2, then 3 | API responses to the pipeline, which writes state and releases the lock |
+| Audit | 4, then read-only API calls | Findings go back to the security account |
+| Logging | 5, then 6, from every account and region | None. Delivery is one way and members cannot change it |
+
+### Policy evaluation
 
 A request in `payments-prod` succeeds only if all of these allow it, and none denies it:
 
-```text
-SCPs at root  ->  SCPs at Workloads  ->  SCPs at Prod  ->  SCPs at account
-              ->  permissions boundary  ->  identity policy  ->  ALLOW
+```mermaid
+flowchart LR
+    scp["SCPs at root,<br/>Workloads, Prod<br/>and the account"] --> boundary["Permissions<br/>boundary"] --> identity["Identity<br/>policy"] --> allow["Allowed"]
 ```
 
 ## Trade-offs
