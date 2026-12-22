@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (ignored by Git) and replace every value.
+org_prefix = "examplecorp"
+
+account_emails = {
+  security        = "aws+security@example.com"
+  shared-services = "aws+shared-services@example.com"
+  payments-prod   = "aws+payments-prod@example.com"
+}
