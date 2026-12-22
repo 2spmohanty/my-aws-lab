@@ -32,4 +32,4 @@ destroy: ## Destroy the lab after an interactive confirmation
 	$(TF) destroy
 
 test: ## Run the lab's behavioural tests
-	cd $(LAB_DIR) && pytest -v tests/verify.py
+	cd $(LAB_DIR) && uv run --locked pytest -v tests/verify.py

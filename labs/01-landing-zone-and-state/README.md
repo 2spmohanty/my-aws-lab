@@ -133,7 +133,7 @@ terraform init -migrate-state -backend-config=env.s3.tfbackend
 ## Tests
 
 ```bash
-pytest -v tests/verify.py
+uv run pytest -v tests/verify.py
 ```
 
 The tests assume each role and attempt what it must not be able to do, such as stopping a trail, creating a user, creating a role without the boundary or calling an unapproved region.

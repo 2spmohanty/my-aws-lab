@@ -1,0 +1,12 @@
+[project]
+name = "my-aws-lab"
+version = "0.1.0"
+description = "Behavioural tests for the AWS labs"
+requires-python = ">=3.10"
+dependencies = [
+    "boto3==1.45.6",
+    "pytest==9.1.1",
+]
+
+[tool.uv]
+package = false
