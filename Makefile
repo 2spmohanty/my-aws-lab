@@ -1,11 +1,12 @@
 SHELL     := /bin/bash
 LAB       ?= 01-landing-zone-and-state
 LAB_DIR   := labs/$(LAB)
+PART      ?= 01-s3-and-state
 TF        := terraform -chdir=$(LAB_DIR)
 PLAN_FILE := $(LAB).tfplan
 
 .DEFAULT_GOAL := help
-.PHONY: help init fmt fmt-check validate plan apply destroy test
+.PHONY: help init fmt fmt-check validate plan apply destroy test clean
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-12s %s\n", $$1, $$2}'
@@ -33,3 +34,6 @@ destroy: ## Destroy the lab after an interactive confirmation
 
 test: ## Run the lab's behavioural tests
 	cd $(LAB_DIR) && uv run --locked pytest -v tests/verify.py
+
+clean: ## Destroy everything one part of labs/00-terraform-basics created
+	uv run --locked python labs/00-terraform-basics/clean.py $(PART)

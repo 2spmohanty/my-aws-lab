@@ -6,6 +6,7 @@ AWS landing zone, networking and distributed systems patterns, written in Terraf
 
 | Lab | Problem it solves | Status |
 | --- | --- | --- |
+| [00 Terraform basics](labs/00-terraform-basics/) | Learn how Terraform plans, orders and records changes, in four small root modules | In progress |
 | [01 Landing zone and state](labs/01-landing-zone-and-state/) | Give security and deployment tooling cross-account access without static credentials, inside guardrails that workload teams cannot remove | In progress |
 | 02 VPC internals and security | Dual-stack routing, NACLs, security groups and VPC endpoints | Planned |
 | 03 Event-driven distributed systems | EventBridge, SQS FIFO and dead-letter queues, idempotency, Kinesis | Planned |
