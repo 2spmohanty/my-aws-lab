@@ -4,8 +4,8 @@ Four small root modules, each with its own state, that cover the Terraform neede
 
 | Part | Builds | Terraform concepts | Status |
 | --- | --- | --- | --- |
-| [01 S3 and state](01-s3-and-state/) | Versioned bucket with a lifecycle rule | Blocks, variables, locals, outputs, state, in-place update and replacement | In progress |
-| 02 EC2 and VPC basics | VPC, public subnet, security group, instance | Dependency graph, data sources, dynamic blocks | Planned |
+| [01 S3 and state](01-s3-and-state/) | Versioned bucket with a lifecycle rule | Blocks, variables, locals, outputs, state, in-place update and replacement | Done |
+| [02 EC2 and VPC basics](02-ec2-and-vpc-basics/) | VPC, public subnet, security group, instance | Dependency graph, data sources, dynamic blocks | In progress |
 | 03 Simple event-driven | S3 notifications, SQS, Lambda | `for_each`, `jsonencode`, packaging, ARN wiring | Planned |
 | 04 Two-VPC peering | Two peered VPCs with routes and security groups | `for_each` over maps, references by key | Planned |
 
