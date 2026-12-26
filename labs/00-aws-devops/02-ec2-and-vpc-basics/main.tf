@@ -115,3 +115,4 @@ resource "aws_instance" "web" {
   # route to the internet. No argument above refers to that route.
   depends_on = [aws_route_table_association.public]
 }
+ 
