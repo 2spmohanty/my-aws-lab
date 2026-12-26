@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars, which Git ignores, and choose your own suffix.
+name_suffix = "change0me"
+
+queues = {
+  images = {
+    prefix = "images/"
+  }
+  documents = {
+    prefix = "documents/"
+  }
+}
