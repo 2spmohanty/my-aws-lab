@@ -40,7 +40,7 @@ flowchart TB
 ## Usage
 
 ```bash
-cd labs/00-terraform-basics/01-s3-and-state
+cd labs/00-aws-devops/01-s3-and-state
 cp terraform.tfvars.example terraform.tfvars   # then choose a name_suffix
 terraform init
 terraform plan

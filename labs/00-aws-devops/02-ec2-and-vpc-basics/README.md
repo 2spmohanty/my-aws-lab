@@ -51,7 +51,7 @@ Solid arrows come from attribute references. The dashed arrow is declared, becau
 ## Usage
 
 ```bash
-cd labs/00-terraform-basics/02-ec2-and-vpc-basics
+cd labs/00-aws-devops/02-ec2-and-vpc-basics
 cp terraform.tfvars.example terraform.tfvars
 terraform init
 terraform plan

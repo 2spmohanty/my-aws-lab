@@ -24,6 +24,10 @@ docker-compose.yml
 .env.*
 .local/
 
+# Packages built by Terraform
+**/build/
+*.zip
+
 # Python
 __pycache__/
 *.py[cod]

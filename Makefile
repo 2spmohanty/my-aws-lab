@@ -35,5 +35,5 @@ destroy: ## Destroy the lab after an interactive confirmation
 test: ## Run the lab's behavioural tests
 	cd $(LAB_DIR) && uv run --locked pytest -v tests/verify.py
 
-clean: ## Destroy everything one part of labs/00-terraform-basics created
-	uv run --locked python labs/00-terraform-basics/clean.py $(PART)
+clean: ## Destroy everything one part of labs/00-aws-devops created
+	uv run --locked python labs/00-aws-devops/clean.py $(PART)

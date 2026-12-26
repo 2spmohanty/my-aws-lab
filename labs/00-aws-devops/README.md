@@ -1,4 +1,4 @@
-# 00 Terraform basics
+# 00 AWS DevOps
 
 Four small root modules, each with its own state, that cover the Terraform needed for the larger labs.
 
