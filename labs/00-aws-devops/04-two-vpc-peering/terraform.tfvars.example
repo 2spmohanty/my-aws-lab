@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars, which Git ignores.
+vpcs = {
+  alpha = {
+    cidr_block = "10.10.0.0/16"
+  }
+  beta = {
+    cidr_block = "10.20.0.0/16"
+  }
+}
